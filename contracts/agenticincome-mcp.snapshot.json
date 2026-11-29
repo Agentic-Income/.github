@@ -1707,6 +1707,87 @@
         ],
         "type": "object"
       }
+    },
+    "draft_offer_experiment": {
+      "descriptionSha": "5835d9ff79f54470",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "buyer": {
+            "maxLength": 360,
+            "minLength": 1,
+            "type": "string"
+          },
+          "currency": {
+            "enum": [
+              "EUR",
+              "USD",
+              "GBP"
+            ],
+            "type": "string"
+          },
+          "excerpt": {
+            "description": "Literal excerpt from the source, supplied with permission.",
+            "maxLength": 2400,
+            "minLength": 1,
+            "type": "string"
+          },
+          "experiment": {
+            "maxLength": 800,
+            "minLength": 1,
+            "type": "string"
+          },
+          "offer": {
+            "maxLength": 800,
+            "minLength": 1,
+            "type": "string"
+          },
+          "sourceDate": {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "type": "string"
+          },
+          "sourceTitle": {
+            "maxLength": 160,
+            "minLength": 1,
+            "type": "string"
+          },
+          "sourceUrl": {
+            "maxLength": 2048,
+            "type": "string"
+          },
+          "successCriterion": {
+            "maxLength": 480,
+            "minLength": 1,
+            "type": "string"
+          },
+          "unitCost": {
+            "description": "Seller-supplied total variable cost per sale.",
+            "maximum": 1000000,
+            "minimum": 0,
+            "type": "number"
+          },
+          "unitPrice": {
+            "description": "Seller-supplied price assumption per sale.",
+            "maximum": 1000000,
+            "minimum": 0,
+            "type": "number"
+          }
+        },
+        "required": [
+          "sourceTitle",
+          "sourceDate",
+          "excerpt",
+          "buyer",
+          "offer",
+          "currency",
+          "unitPrice",
+          "unitCost",
+          "experiment",
+          "successCriterion"
+        ],
+        "type": "object"
+      }
     }
   }
 }

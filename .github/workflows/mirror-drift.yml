@@ -1,0 +1,139 @@
+name: mirror-drift
+
+# Makes federated-mirror drift visible. The push-time sync (org-mirror.yml in the
+# product repository) skips silently when its token is unset and still reports
+# success, so a mirror can fall arbitrarily far behind while every workflow stays
+# green. This check is independent of that path: it reads `main` from each pair and
+# compares the two tree SHAs.
+#
+# Read-only. No secrets, no writes, no build. Public REST API only.
+#
+# Coverage: a pair whose mirror (or source) is private returns 404 to an
+# unauthenticated-style token, so it is reported UNVERIFIED rather than passed.
+# UNVERIFIED is a warning, not a failure: it states what this job could not see
+# instead of implying agreement. Only a confirmed tree mismatch fails the run.
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mirror-drift
+  cancel-in-progress: false
+
+jobs:
+  drift:
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    steps:
+      - name: Compare SSOT and mirror main trees
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pairs = [
+              ['frankxai/agenticincome', 'Agentic-Income/agenticincome'],
+              ['frankxai/agentic-income-skills', 'Agentic-Income/agentic-income-skills'],
+              ['frankxai/agenticpassiveincome', 'Agentic-Income/agenticpassiveincome'],
+              ['frankxai/affiliate-agent-skills', 'Agentic-Income/affiliate-agent-skills'],
+            ];
+
+            const short = (sha) => (sha ? sha.slice(0, 8) : '-');
+
+            async function head(repo) {
+              try {
+                const { data } = await github.rest.repos.getCommit({
+                  owner: repo.split('/')[0],
+                  repo: repo.split('/')[1],
+                  ref: 'main',
+                });
+                return { sha: data.sha, tree: data.commit.tree.sha };
+              } catch (error) {
+                const status = error.status || 0;
+                return { error: status === 404 ? 'not-readable' : 'http-' + status };
+              }
+            }
+
+            const rows = [];
+            const failures = [];
+            const unverified = [];
+            let verified = 0;
+
+            for (const [ssotName, mirrorName] of pairs) {
+              const ssot = await head(ssotName);
+              const mirror = await head(mirrorName);
+
+              if (ssot.error || mirror.error) {
+                const side = ssot.error ? ssotName : mirrorName;
+                const reason = ssot.error || mirror.error;
+                unverified.push(mirrorName);
+                rows.push(
+                  '| ' + mirrorName + ' | ' + short(ssot.sha) + ' | ' + short(mirror.sha) +
+                  ' | **UNVERIFIED** | ' + side + ' is ' + reason + ' |'
+                );
+                continue;
+              }
+
+              verified += 1;
+              const equal = ssot.tree === mirror.tree;
+              if (!equal) {
+                failures.push(mirrorName);
+              }
+              rows.push(
+                '| ' + mirrorName + ' | ' + short(ssot.sha) + ' (' + short(ssot.tree) + ')' +
+                ' | ' + short(mirror.sha) + ' (' + short(mirror.tree) + ')' +
+                ' | ' + (equal ? 'in sync' : '**DRIFT**') + ' | SSOT `' + ssotName + '` |'
+              );
+            }
+
+            const lines = [
+              '## Mirror drift',
+              '',
+              'Tree SHAs of `main` on each source of truth and its organisation mirror.',
+              '',
+              '| Mirror | SSOT main (tree) | Mirror main (tree) | Result | Source |',
+              '| :--- | :--- | :--- | :--- | :--- |',
+              ...rows,
+              '',
+              'Verified pairs: ' + verified + ' of ' + pairs.length + '.',
+            ];
+
+            if (failures.length) {
+              lines.push('');
+              lines.push('**DRIFT** ' + failures.length + ' mirror(s) do not match their source of truth: ' +
+                failures.join(', ') + '. Sync each in its own merge-commit pull request.');
+            }
+
+            if (unverified.length) {
+              lines.push('');
+              lines.push('**UNVERIFIED** ' + unverified.length + ' pair(s) could not be read with a public ' +
+                'token: ' + unverified.join(', ') + '. A private mirror returns 404 here. This run states ' +
+                'no opinion on them; it does not report them as in sync.');
+            }
+
+            if (!failures.length) {
+              lines.push('');
+              lines.push('No confirmed drift.');
+            }
+
+            await core.summary.addRaw(lines.join('\n') + '\n').write();
+
+            for (const mirror of failures) {
+              core.error('Mirror drift: ' + mirror + ' main is not tree-identical to its source of truth.', {
+                title: 'mirror-drift',
+              });
+            }
+            for (const mirror of unverified) {
+              core.warning('Unverified, private mirror: ' + mirror + '. Public API cannot read it.', {
+                title: 'mirror-drift',
+              });
+            }
+
+            if (failures.length) {
+              core.setFailed(failures.length + ' mirror(s) drifted from their source of truth: ' + failures.join(', '));
+            } else {
+              core.info('No confirmed drift across ' + verified + ' readable pair(s).');
+            }

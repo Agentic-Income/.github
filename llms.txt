@@ -25,8 +25,8 @@ Also public: `awesome-wealth-agent-skills` (wealth research and scenario skills,
 ## Live MCP server
 
 - Endpoint: https://www.agenticincome.ai/api/mcp — streamable HTTP, `tools/list` and `tools/call`.
-- Manifest: https://www.agenticincome.ai/.well-known/mcp.json — 16 declared tools.
-- Verified 2026-11-13: the manifest declares 16 tools and a live `tools/list` returns 16.
+- Manifest: https://www.agenticincome.ai/.well-known/mcp.json — 17 declared tools.
+- Verified 2026-11-29: the manifest declares 17 tools and a live `tools/list` returns 17.
 - Connect from Claude Code: `claude mcp add --transport http agentic-income https://www.agenticincome.ai/api/mcp`
 - The manifest is the authority. Re-read it before depending on a named tool inside an automated workflow.
 
@@ -35,6 +35,7 @@ Tool groups:
 - Income models and fit: `list_income_models`, `get_income_model`, `fit_check`
 - Partner programs: `search_partner_programs`, `get_partner_program`
 - Catalog and playbook: `list_products`, `get_playbook`
+- Offer experiment: `draft_offer_experiment` — one portable OfferBrief.v1 from a redacted source excerpt plus your own price, cost and success criteria; no source fetch, no provider call, no external action
 - IncomeGraph workbench: `describe_income_graph_schema`, `get_reference_income_graph`, `draft_income_graph`, `review_income_graph`, `draft_income_system_manifest`, `export_income_system_tasks`
 - Economy Vault: `search_digital_economies`, `list_supply_costs`, `calculate_unit_margin`
 

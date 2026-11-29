@@ -54,11 +54,22 @@ The source of truth remains in `frankxai`. Do not treat the organisation copy as
 | `affiliate-agent-skills` | `public` | `frankxai/affiliate-agent-skills` |
 | `GenInvestor` | `public` | `frankxai/GenInvestor` |
 
-**Mirror status verified 2026-11-12.** Two mirrors are tree-identical to canonical `main`. `agenticincome` mirror `main` is `cc7cdb0a`, tree-identical to canonical `frankxai/agenticincome@66da7d36` (`Agentic-Income/agenticincome#16`, merged). `agentic-income-skills` mirror `main` is `a9e4ea02`, tree-identical to canonical `frankxai/agentic-income-skills@4dfbd4e9` (`Agentic-Income/agentic-income-skills#3`, merged; merged with an admin override because the `mirror-read-only` ruleset blocks updates to `main`).
+**Mirror status verified 2026-11-29.** All four mirrors are tree-identical to canonical `main`. Each was synced in its own merge-commit pull request, so the canonical head is an ancestor of the mirror and nothing was rewritten.
 
-Three mirrors are behind and remain open parity items; their trees differ from canonical. `agenticpassiveincome` mirror `main` (`7285439e`) is 38 commits behind canonical `350c9824`. `affiliate-agent-skills` mirror `main` (`1c619e42`) is 1 commit behind canonical `66bb51ee`. `GenInvestor` mirror `main` (`92687dce`) is 2 commits behind canonical `d52da2f4`. Sync each in its own pull request; this contract does not fix them.
+| Mirror | Mirror `main` | Canonical `main` | Pull request |
+| :--- | :--- | :--- | :--- |
+| `agenticincome` | `7c4948bb` | `frankxai/agenticincome@3cdcbfb3` | `Agentic-Income/agenticincome#18` |
+| `agentic-income-skills` | `7a0219c3` | `frankxai/agentic-income-skills@b62443ce` | `Agentic-Income/agentic-income-skills#4` |
+| `agenticpassiveincome` | `780d2d27` | `frankxai/agenticpassiveincome@5c1ea5c1` | `Agentic-Income/agenticpassiveincome#12` |
+| `affiliate-agent-skills` | `5d728a22` | `frankxai/affiliate-agent-skills@6799fa0f` | `Agentic-Income/affiliate-agent-skills#7` |
 
-Mirror commit SHAs differ from canonical even when trees match, because each sync re-creates the commit. Keep org mirrors read-only (`frankxai/agentic-ops-hub#364`); do not edit them as part of `.github` governance changes.
+`agentic-income-skills` and `affiliate-agent-skills` merged with an admin override because the `mirror-read-only` ruleset blocks updates to `main`.
+
+`GenInvestor` is not one of the four pairs in the drift check. Its mirror `main` (`35690adf`) differs from canonical `frankxai/GenInvestor@825f739f` and remains an open parity item; sync it in its own pull request.
+
+The push-time sync (`org-mirror.yml` in the product repository) records a skip and passes when `ORG_MIRROR_TOKEN` is unset, so it cannot be relied on to report a lagging mirror. [`.github/workflows/mirror-drift.yml`](workflows/mirror-drift.yml) is the independent check: it compares the `main` tree SHA of the four pairs above every day and fails on a confirmed mismatch. A private mirror returns 404 to that public-API job, so such a pair is reported UNVERIFIED, never as in sync; `agenticincome` and `agenticpassiveincome` are in that set today.
+
+A mirror `main` carries a merge commit on top of the canonical history, so its head SHA differs from canonical even when the tree matches; the canonical commits themselves are shared, not re-created. Keep org mirrors read-only (`frankxai/agentic-ops-hub#364`); do not edit them as part of `.github` governance changes.
 
 ### Governance
 
