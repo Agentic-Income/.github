@@ -54,18 +54,22 @@ The source of truth remains in `frankxai`. Do not treat the organisation copy as
 | `affiliate-agent-skills` | `public` | `frankxai/affiliate-agent-skills` |
 | `GenInvestor` | `public` | `frankxai/GenInvestor` |
 
-**Mirror status verified 2026-11-29.** All four mirrors are tree-identical to canonical `main`. Each was synced in its own merge-commit pull request, so the canonical head is an ancestor of the mirror and nothing was rewritten.
+**Mirror status verified 2026-11-29.** All four mirrors are tree-identical to canonical `main` at the last sync. Each was synced in its own merge-commit pull request, so the canonical head is an ancestor of the mirror and nothing was rewritten.
 
-| Mirror | Mirror `main` | Canonical `main` | Pull request |
-| :--- | :--- | :--- | :--- |
-| `agenticincome` | `7c4948bb` | `frankxai/agenticincome@3cdcbfb3` | `Agentic-Income/agenticincome#18` |
-| `agentic-income-skills` | `7a0219c3` | `frankxai/agentic-income-skills@b62443ce` | `Agentic-Income/agentic-income-skills#4` |
-| `agenticpassiveincome` | `780d2d27` | `frankxai/agenticpassiveincome@5c1ea5c1` | `Agentic-Income/agenticpassiveincome#12` |
-| `affiliate-agent-skills` | `5d728a22` | `frankxai/affiliate-agent-skills@6799fa0f` | `Agentic-Income/affiliate-agent-skills#7` |
+| Mirror | Canonical source | Sync pull request |
+| :--- | :--- | :--- |
+| `agenticincome` | `frankxai/agenticincome` | `Agentic-Income/agenticincome#18`, `#21`, `#22` |
+| `agentic-income-skills` | `frankxai/agentic-income-skills` | `Agentic-Income/agentic-income-skills#4` |
+| `agenticpassiveincome` | `frankxai/agenticpassiveincome` | `Agentic-Income/agenticpassiveincome#12` |
+| `affiliate-agent-skills` | `frankxai/affiliate-agent-skills` | `Agentic-Income/affiliate-agent-skills#7` |
+
+Do not pin a head SHA here. `frankxai/agenticincome` and `frankxai/agenticpassiveincome` land commits regularly, so a mirror lags between syncs; `agenticincome` needed three syncs on 2026-11-29 because the SSOT kept moving. The live answer is the drift check, not this table.
 
 `agentic-income-skills` and `affiliate-agent-skills` merged with an admin override because the `mirror-read-only` ruleset blocks updates to `main`.
 
-`GenInvestor` is not one of the four pairs in the drift check. Its mirror `main` (`35690adf`) differs from canonical `frankxai/GenInvestor@825f739f` and remains an open parity item; sync it in its own pull request.
+`GenInvestor` is not one of the four pairs in the drift check, and its mirror has not been synced: its `main` differs from canonical `frankxai/GenInvestor`. Treat it as an open parity item and sync it in its own pull request.
+
+Dependabot runs against the mirrors because they carry the canonical `.github/dependabot.yml`, and its pull requests reopen the drift the sync just closed. Close them on sight; dependency updates belong in the source of truth. Dependabot pull requests `Agentic-Income/agenticincome#19` and `#20` were closed for that reason on 2026-11-29.
 
 The push-time sync (`org-mirror.yml` in the product repository) records a skip and passes when `ORG_MIRROR_TOKEN` is unset, so it cannot be relied on to report a lagging mirror. [`.github/workflows/mirror-drift.yml`](workflows/mirror-drift.yml) is the independent check: it compares the `main` tree SHA of the four pairs above every day and fails on a confirmed mismatch. A private mirror returns 404 to that public-API job, so such a pair is reported UNVERIFIED, never as in sync; `agenticincome` and `agenticpassiveincome` are in that set today.
 
